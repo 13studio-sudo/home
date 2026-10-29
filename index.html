@@ -7,7 +7,7 @@
 <link rel="icon" href="favicon.ico">
 <script>
 /* apply saved palette before first paint */
-try{var k=localStorage.getItem('13s-palette');if(k){document.documentElement.setAttribute('data-palette',k);document.documentElement.setAttribute('data-theme',k==='mono-light'?'light':'dark')}}catch(e){}
+try{var k=localStorage.getItem('13s-palette');if(['mono-dark','mono-light','amber'].indexOf(k)>-1){document.documentElement.setAttribute('data-palette',k);document.documentElement.setAttribute('data-theme',k==='mono-light'?'light':'dark')}}catch(e){}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -56,30 +56,6 @@ try{var k=localStorage.getItem('13s-palette');if(k){document.documentElement.set
   --panel-hi:rgba(255,122,24,.08);
   --hover:rgba(255,122,24,.12);
 }
-:root[data-palette="green"]{
-  --bg:#050f05;
-  --bg2:#030a03;
-  --ink:#39ff14;
-  --ink-dim:#22cc0a;
-  --ink-ghost:#0a4005;
-  --line:#0a2a0a;
-  --line-soft:#071807;
-  --panel:rgba(57,255,20,.04);
-  --panel-hi:rgba(57,255,20,.08);
-  --hover:rgba(57,255,20,.12);
-}
-:root[data-palette="blue"]{
-  --bg:#05080f;
-  --bg2:#030508;
-  --ink:#44aaff;
-  --ink-dim:#2288cc;
-  --ink-ghost:#0a1a35;
-  --line:#0a1530;
-  --line-soft:#070e20;
-  --panel:rgba(68,170,255,.04);
-  --panel-hi:rgba(68,170,255,.08);
-  --hover:rgba(68,170,255,.12);
-}
 
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body{min-height:100%}
@@ -112,7 +88,7 @@ body::after{
 .topbar{
   position:sticky;top:0;z-index:50;
   display:flex;align-items:center;justify-content:space-between;
-  padding:0 24px;
+  padding:0 24px 1px;
   height:48px;
   border-bottom:1px solid var(--line);
   background:var(--bg2);
@@ -150,10 +126,10 @@ body::after{
 
 /* hamburger */
 .hamburger{
-  display:flex;flex-direction:column;justify-content:center;gap:4px;
+  display:flex;flex-direction:column;justify-content:space-between;
   width:28px;height:28px;cursor:pointer;
   border:1px solid var(--line);
-  padding:6px 5px;
+  padding:7px 5px 8px;  /* content box = 11px = 1+4+1+4+1, keeps the strokes crisp */
   background:transparent;
   transition:background var(--transition);
 }
@@ -163,18 +139,6 @@ body::after{
   transition:background var(--transition);
 }
 .hamburger:hover span{background:var(--ink)}
-
-/* icon buttons */
-.icon-btn{
-  display:flex;align-items:center;justify-content:center;
-  width:28px;height:28px;
-  border:1px solid var(--line);
-  background:transparent;cursor:pointer;
-  color:var(--ink-dim);
-  font-family:var(--font-tech);font-size:9.9px;letter-spacing:.1em;
-  transition:background var(--transition),color var(--transition),border-color var(--transition);
-}
-.icon-btn:hover{background:var(--hover);color:var(--ink);border-color:var(--ink-dim)}
 
 /* ── DRAWER MENU ── */
 .drawer-overlay{
@@ -228,18 +192,13 @@ body::after{
 .swatch-row{display:flex;gap:8px;padding:12px 20px;border-bottom:1px solid var(--line-soft)}
 .swatch{
   width:28px;height:28px;cursor:pointer;padding:0;
-  border:1px solid transparent;
-  position:relative;
-  display:flex;align-items:center;justify-content:center;
-  font-family:var(--font-tech);font-size:7.7px;
-  transition:border-color .15s;
+  border:none;
+  transition:box-shadow .15s;
 }
 .swatch[data-palette="mono-dark"]{background:#1e1e1e}
 .swatch[data-palette="mono-light"]{background:#f0f0f0}
-.swatch[data-palette="amber"]{background:#110d04;border-color:#3a2800;color:#ff7a18}
-.swatch[data-palette="green"]{background:#050f05;border-color:#0a2a0a;color:#39ff14}
-.swatch[data-palette="blue"]{background:#05080f;border-color:#0a1530;color:#44aaff}
-.swatch.active,.swatch:hover,.swatch:focus-visible{border-color:var(--ink)}
+.swatch[data-palette="amber"]{background:#ff7a18}
+.swatch.active,.swatch:hover,.swatch:focus-visible{box-shadow:0 0 0 1px var(--bg2),0 0 0 2px var(--ink)}
 
 .swatch-label{
   padding:0 20px 14px;
@@ -435,26 +394,18 @@ footer{
     <button type="button" class="drawer-close" id="drawerClose" aria-label="Close menu">×</button>
   </div>
 
-  <div class="drawer-section">Interface</div>
-  <div class="drawer-row">
-    <span style="letter-spacing:.15em;font-size:11px;color:var(--ink-dim)">DISPLAY MODE</span>
-    <button class="icon-btn" id="themeToggleDrawer" style="width:auto;padding:0 10px;letter-spacing:.15em;font-size:9.9px">DARK</button>
-  </div>
-
-  <div class="drawer-section" style="margin-top:8px">Colour Palette</div>
+  <div class="drawer-section">Colour Palette</div>
   <div class="swatch-row">
     <button type="button" class="swatch active" data-palette="mono-dark" title="Mono Dark" aria-label="Mono Dark" aria-pressed="true" id="sw-mono-dark"></button>
     <button type="button" class="swatch" data-palette="mono-light" title="Mono Light" aria-label="Mono Light" aria-pressed="false" id="sw-mono-light"></button>
-    <button type="button" class="swatch" data-palette="amber" title="Amber" aria-label="Amber" aria-pressed="false" id="sw-amber">A</button>
-    <button type="button" class="swatch" data-palette="green" title="Phosphor" aria-label="Phosphor" aria-pressed="false" id="sw-green">P</button>
-    <button type="button" class="swatch" data-palette="blue" title="Cold" aria-label="Cold" aria-pressed="false" id="sw-blue">C</button>
+    <button type="button" class="swatch" data-palette="amber" title="Amber" aria-label="Amber" aria-pressed="false" id="sw-amber"></button>
   </div>
   <div class="swatch-label" id="swatchLabel">MONO DARK</div>
 
   <div class="drawer-section" style="margin-top:8px">About</div>
   <div class="drawer-row" style="flex-direction:column;align-items:flex-start;gap:6px;">
     <span style="color:var(--ink-dim);font-size:9.9px;letter-spacing:.15em;line-height:1.8">
-      Browser-native tools, built one file at a time.
+      13STUDIO, Taiwan<br>since 2011<br><a href="mailto:info@13studio.co" style="color:inherit;text-decoration:none;border-bottom:1px solid var(--ink-ghost)">info@13studio.co</a>
     </span>
   </div>
 
@@ -473,9 +424,6 @@ footer{
     </span>
   </div>
   <div class="topbar-right">
-    <button class="icon-btn" id="themeToggle" title="Toggle theme">
-      <span id="themeIcon">☀</span>
-    </button>
     <button class="hamburger" id="hamburger" aria-label="Menu" aria-expanded="false" aria-controls="drawer">
       <span></span><span></span><span></span>
     </button>
@@ -556,26 +504,19 @@ const store = {
 const PALETTES = {
   'mono-dark': {theme:'dark',  label:'MONO DARK'},
   'mono-light':{theme:'light', label:'MONO LIGHT'},
-  'amber':     {theme:'dark',  label:'AMBER'},
-  'green':     {theme:'dark',  label:'PHOSPHOR'},
-  'blue':      {theme:'dark',  label:'COLD'}
+  'amber':     {theme:'dark',  label:'AMBER'}
 };
 
 const savedPalette = store.get('13s-palette');
-const savedDark = store.get('13s-last-dark');
 let currentPalette = PALETTES[savedPalette] ? savedPalette : 'mono-dark';
-let lastDark = PALETTES[savedDark]?.theme === 'dark' ? savedDark : 'mono-dark';
 
 function applyPalette(key){
   const p = PALETTES[key];
   if(!p) return;
   currentPalette = key;
-  if(p.theme === 'dark'){ lastDark = key; store.set('13s-last-dark', key); }
   const r = document.documentElement;
   r.setAttribute('data-palette', key);
   r.setAttribute('data-theme', p.theme);
-  document.getElementById('themeIcon').textContent = p.theme==='dark' ? '☀' : '☾';
-  document.getElementById('themeToggleDrawer').textContent = p.theme==='dark' ? 'DARK' : 'LIGHT';
   document.querySelectorAll('.swatch').forEach(s=>{
     const on = s.dataset.palette === key;
     s.classList.toggle('active', on);
@@ -584,13 +525,6 @@ function applyPalette(key){
   document.getElementById('swatchLabel').textContent = p.label;
   store.set('13s-palette', key);
 }
-
-/* ── THEME TOGGLE (topbar + drawer): light ↔ last dark palette ── */
-function toggleTheme(){
-  applyPalette(PALETTES[currentPalette].theme === 'dark' ? 'mono-light' : lastDark);
-}
-document.getElementById('themeToggle').addEventListener('click', toggleTheme);
-document.getElementById('themeToggleDrawer').addEventListener('click', toggleTheme);
 
 /* ── SWATCHES ── */
 document.querySelectorAll('.swatch').forEach(s=>{
